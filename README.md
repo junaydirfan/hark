@@ -274,3 +274,7 @@ hark play <url|file> [speed] [start_s] [volume]  # the audio engine on its own
 The graphics here are made by [`assets/readme/make.py`](assets/readme/make.py). The screenshots are real `tmux` captures of hark, drawn cell by cell, with [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL OFL 1.1) embedded as a subset.
 
 Built with [ratatui](https://ratatui.rs), [symphonia](https://github.com/pdeljanov/Symphonia), [Sonic](https://github.com/waywardgeek/sonic) (via `libsonic`), [cpal](https://github.com/RustAudio/cpal), [quick-xml](https://github.com/tafia/quick-xml) and [mpris-server](https://github.com/SeaDve/mpris-server).
+
+## License
+
+MIT or Apache-2.0, at your option. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
