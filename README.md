@@ -43,7 +43,13 @@ curl -L https://github.com/junaydirfan/hark/releases/latest/download/hark-linux-
 mkdir -p ~/.local/bin && mv hark ~/.local/bin/
 ```
 
-**macOS** (Apple Silicon):
+**macOS** (Apple Silicon), with [Homebrew](https://brew.sh):
+
+```sh
+brew install junaydirfan/tap/hark
+```
+
+Or without Homebrew:
 
 ```sh
 curl -L https://github.com/junaydirfan/hark/releases/latest/download/hark-macos-arm64.tar.gz | tar xz
@@ -59,7 +65,7 @@ Expand-Archive "$env:TEMP\hark.zip" -DestinationPath $dir -Force
 [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
 ```
 
-Then open a new terminal and run **`hark`**. To update later, run **`hark --update`**.
+Then open a new terminal and run **`hark`**. To update later, run **`hark --update`** (or `brew upgrade hark` if Homebrew installed it).
 
 <details>
 <summary><strong>If something doesn't work</strong></summary>
