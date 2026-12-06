@@ -3,6 +3,11 @@ name = "hark"
 version = "0.1.10"
 edition = "2024"
 description = "Lean terminal podcast player"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/junaydirfan/hark"
+readme = "README.md"
+keywords = ["podcast", "tui", "terminal", "rss", "player"]
+categories = ["command-line-utilities", "multimedia::audio"]
 
 [dependencies]
 cpal = "0.18"
