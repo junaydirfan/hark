@@ -1,5 +1,5 @@
 [package]
-name = "hark"
+name = "hark-podcasts" # "hark" is taken on crates.io; the program is still hark
 version = "0.1.10"
 edition = "2024"
 description = "Lean terminal podcast player"
@@ -8,6 +8,11 @@ repository = "https://github.com/junaydirfan/hark"
 readme = "README.md"
 keywords = ["podcast", "tui", "terminal", "rss", "player"]
 categories = ["command-line-utilities", "multimedia::audio"]
+exclude = ["/hark", "assets/readme", ".github"]
+
+[[bin]]
+name = "hark"
+path = "src/main.rs"
 
 [dependencies]
 cpal = "0.18"
