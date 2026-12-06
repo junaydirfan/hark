@@ -710,7 +710,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "hark"
+name = "hark-podcasts"
 version = "0.1.10"
 dependencies = [
  "block2",

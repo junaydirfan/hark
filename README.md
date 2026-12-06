@@ -80,9 +80,10 @@ hark is developed on Linux. The macOS and Windows builds are built and tested by
 **Build:** you need [Rust](https://rustup.rs) 1.88 or newer, and on Linux the ALSA and OpenSSL headers (`sudo pacman -S alsa-lib openssl`, `sudo apt install libasound2-dev libssl-dev pkg-config`, or `sudo dnf install alsa-lib-devel openssl-devel`).
 
 ```sh
-git clone https://github.com/junaydirfan/hark && cd hark
-cargo install --path .
+cargo install hark-podcasts   # from crates.io; the program is still called hark
 ```
+
+Or from the latest code: `git clone https://github.com/junaydirfan/hark && cd hark && cargo install --path .`
 
 **Remove:** delete the program and its two folders.
 
