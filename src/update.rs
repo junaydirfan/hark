@@ -107,16 +107,38 @@ pub async fn run() -> Result<(), String> {
     Ok(())
 }
 
-/// Download a release archive into `staging` and unpack it; returns the hark inside.
-async fn fetch_and_unpack(client: &reqwest::Client, url: &str, staging: &Path) -> Result<PathBuf, String> {
-    let _ = fs::remove_dir_all(staging);
-    fs::create_dir_all(staging).map_err(|e| format!("{}: {e}", staging.display()))?;
+async fn download(client: &reqwest::Client, url: &str) -> Result<Vec<u8>, String> {
     let resp = client.get(url).send().await.map_err(|e| format!("{url}: {e}"))?;
     if !resp.status().is_success() {
         return Err(format!("{url}: HTTP {}", resp.status()));
     }
+    Ok(resp.bytes().await.map_err(|e| format!("{url}: {e}"))?.to_vec())
+}
+
+/// The SHA-256 a `.sha256` file (as `sha256sum` writes it) gives for a download.
+fn expected_sha256(sums: &str) -> Option<String> {
+    let hash = sums.split_whitespace().next()?.to_ascii_lowercase();
+    (hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit())).then_some(hash)
+}
+
+fn sha256_hex(data: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(data).iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Download a release archive into `staging` and unpack it; returns the hark inside. The archive
+/// must match the SHA-256 that CI published next to it, or nothing is unpacked.
+async fn fetch_and_unpack(client: &reqwest::Client, url: &str, staging: &Path) -> Result<PathBuf, String> {
+    let _ = fs::remove_dir_all(staging);
+    fs::create_dir_all(staging).map_err(|e| format!("{}: {e}", staging.display()))?;
+    let data = download(client, url).await?;
+    let sums = download(client, &format!("{url}.sha256")).await.map_err(|e| format!("couldn't get the release's checksum ({e}); left the old hark in place"))?;
+    let want = expected_sha256(&String::from_utf8_lossy(&sums)).ok_or("the release's checksum file is unreadable; left the old hark in place")?;
+    if sha256_hex(&data) != want {
+        return Err("the download doesn't match the release's checksum; left the old hark in place".into());
+    }
     let archive = staging.join(url.rsplit('/').next().unwrap_or("download"));
-    fs::write(&archive, resp.bytes().await.map_err(|e| format!("{url}: {e}"))?).map_err(|e| format!("{}: {e}", archive.display()))?;
+    fs::write(&archive, &data).map_err(|e| format!("{}: {e}", archive.display()))?;
     // tar detects gzip or zip itself (GNU tar, macOS bsdtar and Windows' tar.exe alike)
     let ok = Command::new("tar").arg("-xf").arg(&archive).arg("-C").arg(staging).status().is_ok_and(|s| s.success());
     let new = staging.join(EXE);
@@ -179,5 +201,15 @@ mod tests {
         assert!(is_newer("v999.0.0"));
         assert!(!is_newer(concat!("v", env!("CARGO_PKG_VERSION"))));
         assert_eq!(tag_of(br#"{"tag_name":"v0.3.0","name":"x"}"#).as_deref(), Some("v0.3.0"));
+    }
+
+    #[test]
+    fn checks_downloads_against_the_published_sha256() {
+        // sha256("abc"), as `sha256sum` prints it
+        let line = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  hark-linux-x86_64.tar.gz\n";
+        assert_eq!(expected_sha256(line).as_deref(), Some(sha256_hex(b"abc").as_str()));
+        assert_ne!(expected_sha256(line).as_deref(), Some(sha256_hex(b"abd").as_str()));
+        assert_eq!(expected_sha256("not a hash  file"), None);
+        assert_eq!(expected_sha256(""), None);
     }
 }
